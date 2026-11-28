@@ -11,17 +11,28 @@ in the [Fess UPGRADING.md](https://github.com/codelibs/fess/blob/main/UPGRADING.
   similar words, whatever its case, so the hit count, the label counts and the
   number of pages can be higher than on 15.9, and a `-word` exclusion removes
   the similar words too. Put the word in double quotes for an exact match.
-* A page whose extracted text exceeds 10,000,000 characters, or that Fess takes
-  for a zip bomb, is listed under Admin > Failure URL instead of being indexed
-  without its content.
+* A document that Fess takes for a zip bomb is listed under Admin > Failure URL
+  (`Suspected zip bomb`) instead of being indexed without its content. A
+  document is taken for one when its extracted text is longer than
+  10,000,000 characters and more than 100 times longer than the file it came
+  from, so an ordinary large text archive or office document is indexed again.
+  Very long extracted text is cut at a size limit, with a WARN in the crawler
+  log; see the Fess UPGRADING.md for the limit.
+* The cipher key is read from the environment variable `FESS_CONFIG_APP_CIPHER_KEY`,
+  and a key given as `-Dfess.config.app.cipher.key` in `FESS_JAVA_OPTS` now logs a
+  WARN at every start. Move the same value to the variable (see
+  [Cipher key](README.md#cipher-key)); a different value makes the stored
+  passwords undecryptable.
+* Theme assets are no longer cached for a day, so a theme update shows without a
+  hard reload.
 
-OpenSearch moves from 3.9.0 to 3.10.0 (`OPENSEARCH_VERSION`). `docker compose pull` and `docker compose up -d` open the existing data volume as it is: the indices and the search results are unchanged, and no reindex or re-crawl is needed. A volume that 3.10.0 has opened cannot be opened by 3.9.0 again, so copy the volume first if you may need to go back.
+OpenSearch moves from 3.9.0 to 3.10.0 (the `search01` image in `compose.yaml`). `docker compose pull` and `docker compose up -d` open the existing data directory (`data/opensearch/usr/share/opensearch/data`) as it is: the indices and the search results are unchanged, and no reindex or re-crawl is needed. A data directory that 3.10.0 has opened cannot be opened by 3.9.0 again, so copy it first (with the stack stopped) if you may need to go back.
 
 ## Upgrading from Fess 15.8
 
 With the `compose.yaml` of this repository, a single `docker compose up -d`
 moves Fess 15.8 to the Fess version in `compose.yaml` (15.10) and OpenSearch
-3.8 to 3.9.0, so you cross two Fess minor versions at once. Both options below
+3.8 to 3.10.0, so you cross two Fess minor versions at once. Both options below
 were tested this way.
 
 Fess 15.9 and later no longer ship Groovy; it is the `fess-script-groovy`

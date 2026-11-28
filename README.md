@@ -5,7 +5,8 @@ This Docker environment provides a Document/Source Code Search Server on Fess,
 using the **DocSearch theme** from
 [fess-themes](https://github.com/codelibs/fess-themes).
 
-* Fess: 15.10 (`ghcr.io/codelibs/fess:snapshot`, the in-development build; pin `15.9.0` in `compose.yaml` for the release)
+* Fess: 15.10 (`ghcr.io/codelibs/fess:snapshot`, the in-development build; to run a release such as `15.9.0`,
+  pin it in `compose.override.yaml` as shown in [Pin a Fess version](#pin-a-fess-version))
 * Search engine: OpenSearch (`fess-opensearch:3.10.0`)
 
 > **Upgrading from an earlier version?** See [UPGRADING.md](UPGRADING.md).
@@ -155,8 +156,21 @@ reads the theme's `theme.yml` (for example the theme version reported by
 docker compose restart fess01
 ```
 
-Theme assets are served with `Cache-Control: public, max-age=86400`, so a
-browser may keep the old files for up to a day; hard-reload when verifying.
+Fess 15.10 serves theme assets with `Cache-Control: no-cache` and an `ETag`, so a
+browser checks for a newer file on every load and picks up a theme update without a
+hard reload (Fess 15.9 cached them for a day).
+
+#### Pin a Fess version
+
+Put the image tag in `compose.override.yaml`, not in `compose.yaml`. `git pull` refuses to
+update a tracked file you edited once the upstream changes the same file, so a pin written into
+`compose.yaml` stops the Update above. For example:
+
+```
+services:
+  fess01:
+    image: ghcr.io/codelibs/fess:15.9.0
+```
 
 To move from an older Fess version (for example 15.8), see [UPGRADING.md](UPGRADING.md).
 
@@ -188,12 +202,15 @@ re-run `bash ./bin/setup.sh`.
 Fess 15.10 logs a WARN, `app.cipher.key is still the default value`, at every
 start of the Fess web application (the child JVMs of the scheduled jobs, such as
 Thumbnail Generator, do not log it). The key encrypts the passwords stored in crawl and data
-store configurations and its default is public, so set your own value as a
-`fess_config.properties` override, before you save a configuration that has
-credentials:
+store configurations and its default is public, so set your own value before you save a
+configuration that has credentials. Fess 15.10 reads it from the environment variable
+`FESS_CONFIG_APP_CIPHER_KEY`, for example in a `compose.override.yaml`:
 
 ```
--Dfess.config.app.cipher.key=<your own value>
+services:
+  fess01:
+    environment:
+      FESS_CONFIG_APP_CIPHER_KEY: "<your own value>"
 ```
 
 The value must be 16, 24 or 32 printable ASCII characters without spaces (AES). Any other length is
@@ -201,10 +218,14 @@ accepted at start-up and removes the WARN, but saving a configuration with a pas
 `Failed to initialize the cipher by the invalid key`. For example, `openssl rand -hex 16` prints 32
 characters.
 
-Add it to `FESS_JAVA_OPTS` in `compose.yaml`, or, in a `compose.override.yaml`,
-to a `FESS_JAVA_OPTS` that repeats the flags of `compose.yaml`, because the
-override replaces the whole value. Keep the value out of git. Changing it later
-makes the values encrypted with the old key undecryptable.
+Do not pass it as `-Dfess.config.app.cipher.key` in `FESS_JAVA_OPTS`: Fess 15.10 then logs a WARN
+at every start (`The secret app.cipher.key is given as the JVM option ...`), because a JVM option is
+visible on the command line of Fess and of its crawler processes. When both are set, the JVM option
+wins. Fess 15.9 does not read the variable: on a 15.9.0 pin the variable is ignored without a message and
+the default key stays in use, so give the key as `-Dfess.config.app.cipher.key` in a `FESS_JAVA_OPTS` of
+`compose.override.yaml` that repeats the flags of `compose.yaml` (the override replaces the whole value). Keep the value out of git
+(`compose.override.yaml` is not ignored by this repository). Changing the key later makes the values
+encrypted with the old key undecryptable.
 
 ### Plugins
 
@@ -212,7 +233,7 @@ makes the values encrypted with the old key undecryptable.
 directory of Fess, so plugins placed there survive a container recreate. Put
 the jar there, or list it in `FESS_PLUGINS` on `fess01` (space-separated
 `<name>:<version>` entries, with the version matching Fess; the example below
-matches a Fess `15.9.0` pin), for example in a `compose.override.yaml`:
+matches a Fess `15.9.0` [pin](#pin-a-fess-version)), for example in a `compose.override.yaml`:
 
 ```
 services:
