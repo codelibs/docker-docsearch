@@ -1,7 +1,8 @@
 services:
   fess01:
-    # In-development Fess build (15.10). Pin a release tag (for example
-    # ghcr.io/codelibs/fess:15.9.0) for a stable stack.
+    # In-development Fess build (15.10). To run a release (for example
+    # ghcr.io/codelibs/fess:15.9.0), set the image in compose.override.yaml
+    # (see "Pin a Fess version" in README.md).
     image: ghcr.io/codelibs/fess:snapshot
     container_name: fess01
     restart: always
