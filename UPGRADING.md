@@ -26,13 +26,13 @@ in the [Fess UPGRADING.md](https://github.com/codelibs/fess/blob/main/UPGRADING.
 * Theme assets are no longer cached for a day, so a theme update shows without a
   hard reload.
 
-OpenSearch moves from 3.9.0 to 3.10.0 (the `search01` image in `compose.yaml`). `docker compose pull` and `docker compose up -d` open the existing data directory (`data/opensearch/usr/share/opensearch/data`) as it is: the indices and the search results are unchanged, and no reindex or re-crawl is needed. A data directory that 3.10.0 has opened cannot be opened by 3.9.0 again, so copy it first (with the stack stopped) if you may need to go back.
+OpenSearch moves from 3.9.0 to 3.10.1 (the `search01` image in `compose.yaml`). `docker compose pull` and `docker compose up -d` open the existing data directory (`data/opensearch/usr/share/opensearch/data`) as it is: the indices and the search results are unchanged, and no reindex or re-crawl is needed. A data directory that 3.10.1 has opened cannot be opened by 3.9.0 again, so copy it first (with the stack stopped) if you may need to go back.
 
 ## Upgrading from Fess 15.8
 
 With the `compose.yaml` of this repository, a single `docker compose up -d`
 moves Fess 15.8 to the Fess version in `compose.yaml` (15.10) and OpenSearch
-3.8 to 3.10.0, so you cross two Fess minor versions at once. Both options below
+3.8 to 3.10.1, so you cross two Fess minor versions at once. Both options below
 were tested this way.
 
 Fess 15.9 and later no longer ship Groovy; it is the `fess-script-groovy`
