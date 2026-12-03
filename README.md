@@ -7,7 +7,7 @@ using the **DocSearch theme** from
 
 * Fess: 15.10 (`ghcr.io/codelibs/fess:snapshot`, the in-development build; to run a release such as `15.9.0`,
   pin it in `compose.override.yaml` as shown in [Pin a Fess version](#pin-a-fess-version))
-* Search engine: OpenSearch (`fess-opensearch:3.10.0`)
+* Search engine: OpenSearch (`fess-opensearch:3.10.1`)
 
 > **Upgrading from an earlier version?** See [UPGRADING.md](UPGRADING.md).
 
