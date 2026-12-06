@@ -4,8 +4,13 @@ Notes for moving an existing deployment to a newer version; for a fresh install 
 
 ## Upgrading from Fess 15.9
 
-Two changes of Fess 15.10 show up in a documentation site; both are described
-in the [Fess UPGRADING.md](https://github.com/codelibs/fess/blob/main/UPGRADING.md).
+`compose.yaml` now pins Fess 15.10.0, and `bin/setup.sh` fetches the theme from the `15.10.x`
+branch of fess-themes; follow [Update](README.md#update). If you pin a Fess image in
+`compose.override.yaml`, change or remove that pin, and replace your plugins with their 15.10.0
+versions (see [Plugins](README.md#plugins)).
+
+These changes of Fess 15.10 show up in a documentation site; for the details, see the
+[Fess UPGRADING.md](https://github.com/codelibs/fess/blob/fess-15.10.0/UPGRADING.md).
 
 * A search word without quotes of four or more characters now also matches
   similar words, whatever its case, so the hit count, the label counts and the
@@ -33,7 +38,7 @@ OpenSearch moves from 3.9.0 to 3.10.1 (the `search01` image in `compose.yaml`). 
 With the `compose.yaml` of this repository, a single `docker compose up -d`
 moves Fess 15.8 to the Fess version in `compose.yaml` (15.10) and OpenSearch
 3.8 to 3.10.1, so you cross two Fess minor versions at once. Both options below
-were tested this way.
+were tested this way with the 15.10 development build.
 
 Fess 15.9 and later no longer ship Groovy; it is the `fess-script-groovy`
 plugin now. Scheduled jobs created by an older version keep the **Groovy**
@@ -47,13 +52,12 @@ the following; the order of the steps matters.
   that starts the new Fess, replace the old jar with a current one. A jar built
   for an older Fess, such as `fess-script-groovy-14.1.0.jar`, must not be
   carried over. The plugin version should match the Fess version (see
-  [Plugins](README.md#plugins)); `fess-script-groovy` 15.10.0 is not published yet, and
-  the 15.9.0 jar below was observed to run on the 15.10 build without warnings.
+  [Plugins](README.md#plugins)).
 
   ```
   find data/fess/usr/share/fess/app/WEB-INF/plugin -name 'fess-script-groovy-*.jar' -delete
-  curl -fL -o data/fess/usr/share/fess/app/WEB-INF/plugin/fess-script-groovy-15.9.0.jar \
-    https://maven.codelibs.org/release/org/codelibs/fess/fess-script-groovy/15.9.0/fess-script-groovy-15.9.0.jar
+  curl -fL -o data/fess/usr/share/fess/app/WEB-INF/plugin/fess-script-groovy-15.10.0.jar \
+    https://maven.codelibs.org/release/org/codelibs/fess/fess-script-groovy/15.10.0/fess-script-groovy-15.10.0.jar
   ```
 
   On Linux the directory is owned by UID `1001`, so use `sudo`. If the new Fess
