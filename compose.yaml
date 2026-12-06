@@ -1,9 +1,8 @@
 services:
   fess01:
-    # In-development Fess build (15.10). To run a release (for example
-    # ghcr.io/codelibs/fess:15.9.0), set the image in compose.override.yaml
-    # (see "Pin a Fess version" in README.md).
-    image: ghcr.io/codelibs/fess:snapshot
+    # To hold or change the Fess version across updates, set the image in
+    # compose.override.yaml (see "Pin a Fess version" in README.md).
+    image: ghcr.io/codelibs/fess:15.10.0
     container_name: fess01
     restart: always
     ports:

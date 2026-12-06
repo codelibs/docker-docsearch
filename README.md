@@ -5,8 +5,7 @@ This Docker environment provides a Document/Source Code Search Server on Fess,
 using the **DocSearch theme** from
 [fess-themes](https://github.com/codelibs/fess-themes).
 
-* Fess: 15.10 (`ghcr.io/codelibs/fess:snapshot`, the in-development build; to run a release such as `15.9.0`,
-  pin it in `compose.override.yaml` as shown in [Pin a Fess version](#pin-a-fess-version))
+* Fess: 15.10 (`ghcr.io/codelibs/fess:15.10.0`; to run another version, see [Pin a Fess version](#pin-a-fess-version))
 * Search engine: OpenSearch (`fess-opensearch:3.10.1`)
 
 > **Upgrading from an earlier version?** See [UPGRADING.md](UPGRADING.md).
@@ -35,7 +34,7 @@ The theme source is resolved in this order:
 | --- | --- | --- |
 | `FESS_THEMES_DIR` | *(unset)* | Path to a local fess-themes **checkout root**; the script reads `$FESS_THEMES_DIR/themes/docsearch/theme.yml`. When set, `FESS_THEMES_REF` is ignored. |
 | `FESS_THEMES_REPO` | `https://github.com/codelibs/fess-themes.git` | Clone source when `FESS_THEMES_DIR` is unset. |
-| `FESS_THEMES_REF` | `main` | Branch or tag to clone. |
+| `FESS_THEMES_REF` | `15.10.x` | Branch or tag to clone. `15.10.x` matches Fess 15.10; use `main` with a development build. |
 
 The theme is staged in a temporary directory first and only swapped in once it
 has been fetched and validated, so a failed run leaves the currently deployed
@@ -169,8 +168,12 @@ update a tracked file you edited once the upstream changes the same file, so a p
 ```
 services:
   fess01:
-    image: ghcr.io/codelibs/fess:15.9.0
+    image: ghcr.io/codelibs/fess:15.10.0
 ```
+
+`setup.sh` fetches the theme from the `15.10.x` branch of fess-themes. If you pin another Fess
+line, name its branch when you run the script, for example `FESS_THEMES_REF=15.9.x bash ./bin/setup.sh`
+for Fess 15.9.
 
 To move from an older Fess version (for example 15.8), see [UPGRADING.md](UPGRADING.md).
 
@@ -233,13 +236,13 @@ encrypted with the old key undecryptable.
 directory of Fess, so plugins placed there survive a container recreate. Put
 the jar there, or list it in `FESS_PLUGINS` on `fess01` (space-separated
 `<name>:<version>` entries, with the version matching Fess; the example below
-matches a Fess `15.9.0` [pin](#pin-a-fess-version)), for example in a `compose.override.yaml`:
+matches the Fess `15.10.0` of `compose.yaml`), for example in a `compose.override.yaml`:
 
 ```
 services:
   fess01:
     environment:
-      FESS_PLUGINS: "fess-ds-git:15.9.0"
+      FESS_PLUGINS: "fess-ds-git:15.10.0"
 ```
 
 and start with `docker compose up -d`, which reads `compose.override.yaml` next to `compose.yaml`.
