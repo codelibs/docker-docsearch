@@ -2,7 +2,8 @@ services:
   fess01:
     # To hold or change the Fess version across updates, set the image in
     # compose.override.yaml (see "Pin a Fess version" in README.md).
-    image: ghcr.io/codelibs/fess:15.10.0
+    # `snapshot` is the in-development build of Fess 15.11.
+    image: ghcr.io/codelibs/fess:snapshot
     container_name: fess01
     restart: always
     ports:
