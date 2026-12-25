@@ -2,6 +2,19 @@
 
 Notes for moving an existing deployment to a newer version; for a fresh install and the regular update flow, see [README.md](README.md).
 
+## Upgrading from Fess 15.10 to 15.11
+
+The `main` branch of this repository now follows the in-development build of Fess 15.11.
+**To stay on Fess 15.10, use the `15.10.x` branch** (`git fetch && git checkout 15.10.x`).
+
+`compose.yaml` now uses the `snapshot` image, and `bin/setup.sh` fetches the theme from the `main`
+branch of fess-themes; follow [Update](README.md#update). If you pin a Fess image in
+`compose.override.yaml`, change or remove that pin, and replace your plugins with their
+15.11.0-SNAPSHOT versions (see [Plugins](README.md#plugins)).
+
+A snapshot build is not a release: back up the data before you move an existing environment to it.
+See the [Fess UPGRADING.md](https://github.com/codelibs/fess/blob/main/UPGRADING.md) for what changes in 15.11.
+
 ## Upgrading from Fess 15.9
 
 `compose.yaml` now pins Fess 15.10.0, and `bin/setup.sh` fetches the theme from the `15.10.x`

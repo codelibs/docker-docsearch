@@ -5,7 +5,7 @@ This Docker environment provides a Document/Source Code Search Server on Fess,
 using the **DocSearch theme** from
 [fess-themes](https://github.com/codelibs/fess-themes).
 
-* Fess: 15.10 (`ghcr.io/codelibs/fess:15.10.0`; to run another version, see [Pin a Fess version](#pin-a-fess-version))
+* Fess: 15.11 development build (`ghcr.io/codelibs/fess:snapshot`; for Fess 15.10, use the `15.10.x` branch of this repository; to run another image, see [Pin a Fess version](#pin-a-fess-version))
 * Search engine: OpenSearch (`fess-opensearch:3.10.1`)
 
 > **Upgrading from an earlier version?** See [UPGRADING.md](UPGRADING.md).
@@ -34,7 +34,7 @@ The theme source is resolved in this order:
 | --- | --- | --- |
 | `FESS_THEMES_DIR` | *(unset)* | Path to a local fess-themes **checkout root**; the script reads `$FESS_THEMES_DIR/themes/docsearch/theme.yml`. When set, `FESS_THEMES_REF` is ignored. |
 | `FESS_THEMES_REPO` | `https://github.com/codelibs/fess-themes.git` | Clone source when `FESS_THEMES_DIR` is unset. |
-| `FESS_THEMES_REF` | `15.10.x` | Branch or tag to clone. `15.10.x` matches Fess 15.10; use `main` with a development build. |
+| `FESS_THEMES_REF` | `main` | Branch or tag to clone. `main` matches the development build; use the branch of your Fess release (for example `15.10.x`) when you pin one. |
 
 The theme is staged in a temporary directory first and only swapped in once it
 has been fetched and validated, so a failed run leaves the currently deployed
@@ -155,7 +155,7 @@ reads the theme's `theme.yml` (for example the theme version reported by
 docker compose restart fess01
 ```
 
-Fess 15.10 serves theme assets with `Cache-Control: no-cache` and an `ETag`, so a
+Fess 15.10 and later serve theme assets with `Cache-Control: no-cache` and an `ETag`, so a
 browser checks for a newer file on every load and picks up a theme update without a
 hard reload (Fess 15.9 cached them for a day).
 
@@ -171,9 +171,9 @@ services:
     image: ghcr.io/codelibs/fess:15.10.0
 ```
 
-`setup.sh` fetches the theme from the `15.10.x` branch of fess-themes. If you pin another Fess
-line, name its branch when you run the script, for example `FESS_THEMES_REF=15.9.x bash ./bin/setup.sh`
-for Fess 15.9.
+`setup.sh` fetches the theme from the `main` branch of fess-themes. If you pin a Fess
+release, name its branch when you run the script, for example `FESS_THEMES_REF=15.10.x bash ./bin/setup.sh`
+for Fess 15.10.
 
 To move from an older Fess version (for example 15.8), see [UPGRADING.md](UPGRADING.md).
 
@@ -202,11 +202,11 @@ re-run `bash ./bin/setup.sh`.
 
 ### Cipher key
 
-Fess 15.10 logs a WARN, `app.cipher.key is still the default value`, at every
+Since 15.10, Fess logs a WARN, `app.cipher.key is still the default value`, at every
 start of the Fess web application (the child JVMs of the scheduled jobs, such as
 Thumbnail Generator, do not log it). The key encrypts the passwords stored in crawl and data
 store configurations and its default is public, so set your own value before you save a
-configuration that has credentials. Fess 15.10 reads it from the environment variable
+configuration that has credentials. Fess reads it from the environment variable
 `FESS_CONFIG_APP_CIPHER_KEY`, for example in a `compose.override.yaml`:
 
 ```
@@ -221,7 +221,7 @@ accepted at start-up and removes the WARN, but saving a configuration with a pas
 `Failed to initialize the cipher by the invalid key`. For example, `openssl rand -hex 16` prints 32
 characters.
 
-Do not pass it as `-Dfess.config.app.cipher.key` in `FESS_JAVA_OPTS`: Fess 15.10 then logs a WARN
+Do not pass it as `-Dfess.config.app.cipher.key` in `FESS_JAVA_OPTS`: Fess then logs a WARN
 at every start (`The secret app.cipher.key is given as the JVM option ...`), because a JVM option is
 visible on the command line of Fess and of its crawler processes. When both are set, the JVM option
 wins. Fess 15.9 does not read the variable: on a 15.9.0 pin the variable is ignored without a message and
@@ -236,13 +236,13 @@ encrypted with the old key undecryptable.
 directory of Fess, so plugins placed there survive a container recreate. Put
 the jar there, or list it in `FESS_PLUGINS` on `fess01` (space-separated
 `<name>:<version>` entries, with the version matching Fess; the example below
-matches the Fess `15.10.0` of `compose.yaml`), for example in a `compose.override.yaml`:
+matches the snapshot image of `compose.yaml`), for example in a `compose.override.yaml`:
 
 ```
 services:
   fess01:
     environment:
-      FESS_PLUGINS: "fess-ds-git:15.10.0"
+      FESS_PLUGINS: "fess-ds-git:15.11.0-SNAPSHOT"
 ```
 
 and start with `docker compose up -d`, which reads `compose.override.yaml` next to `compose.yaml`.
