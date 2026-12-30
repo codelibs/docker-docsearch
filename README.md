@@ -85,7 +85,8 @@ index starts empty and running a crawler job would do nothing. Create at least
 one crawl config first.
 
 1. Open `http://localhost:8080/admin/` and sign in. The initial credentials are
-   `admin` / `admin`; change the password on first login. (The search UI has no
+   `admin` / `admin`; Fess asks for a new password at the first login and allows
+   nothing else until you set one. (The search UI has no
    login link because `login.link.enabled=false` is set in
    `system.properties.template`, so go to `/admin/` directly.)
 2. Go to **Crawler > Web**, create a config, and set at least *Name*, *URLs*
@@ -216,10 +217,9 @@ services:
       FESS_CONFIG_APP_CIPHER_KEY: "<your own value>"
 ```
 
-The value must be 16, 24 or 32 printable ASCII characters without spaces (AES). Any other length is
-accepted at start-up and removes the WARN, but saving a configuration with a password then fails with
-`Failed to initialize the cipher by the invalid key`. For example, `openssl rand -hex 16` prints 32
-characters.
+The value must be 16, 24 or 32 printable ASCII characters without spaces (AES). With any other length
+Fess does not start: the log says `app.cipher.key is N bytes long, so Fess cannot start`, and the
+container keeps restarting. For example, `openssl rand -hex 16` prints 32 characters.
 
 Do not pass it as `-Dfess.config.app.cipher.key` in `FESS_JAVA_OPTS`: Fess then logs a WARN
 at every start (`The secret app.cipher.key is given as the JVM option ...`), because a JVM option is
@@ -248,7 +248,8 @@ services:
 and start with `docker compose up -d`, which reads `compose.override.yaml` next to `compose.yaml`.
 The image downloads the listed plugins into that directory when the container
 starts. When upgrading Fess, replace the plugins there with the versions that
-match the new Fess.
+match the new Fess, and delete the jars of the old versions: Fess loads every
+jar in the directory.
 
 ### Known behaviour
 
@@ -257,8 +258,9 @@ pages (for example `https://example.com/` and `https://example.com/index.html`)
 are folded into a single result. Fess reports the *pre-collapse* total in
 `record_count`, so the reported number of hits — and therefore the page count —
 can exceed the number of results that are actually returned, and the last page
-of a result set may come up empty. Set `result.collapsed=false` under
-Admin > General if a consistent pager matters more than folding duplicates.
+of a result set may come up empty. Set *Collapse Duplicate Results* to *None*
+under Admin > General if a consistent pager matters more than folding
+duplicates.
 
 ## For Production
 
