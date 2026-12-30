@@ -12,15 +12,30 @@ branch of fess-themes; follow [Update](README.md#update). If you pin a Fess imag
 `compose.override.yaml`, change or remove that pin, and replace your plugins with their
 15.11.0-SNAPSHOT versions (see [Plugins](README.md#plugins)).
 
+**Delete the old plugin jars** from `data/fess/usr/share/fess/app/WEB-INF/plugin`
+before you start the new Fess (on Linux, with `sudo`). The directory is kept when
+the container is recreated, and Fess loads every jar in it. A current `snapshot`
+image removes the other versions of a plugin it installs from `FESS_PLUGINS`, but
+an older image adds the new jar beside the old one, and no image removes a jar you
+put there for a plugin that is not listed. When both versions stay, the old classes
+can win: with `fess-ds-git`, files added or changed in a repository are then not
+indexed, while the crawl job still reports success.
+
+**The default admin password has to be changed.** While `admin` still has the
+password `admin`, Fess 15.11 asks for a new one at login and allows nothing else
+until you set one. A script that logs in with the default password has to change it
+first; calls with an access token are not affected.
+
 A snapshot build is not a release: back up the data before you move an existing environment to it.
 See the [Fess UPGRADING.md](https://github.com/codelibs/fess/blob/main/UPGRADING.md) for what changes in 15.11.
 
 ## Upgrading from Fess 15.9
 
-`compose.yaml` now pins Fess 15.10.0, and `bin/setup.sh` fetches the theme from the `15.10.x`
-branch of fess-themes; follow [Update](README.md#update). If you pin a Fess image in
-`compose.override.yaml`, change or remove that pin, and replace your plugins with their 15.10.0
-versions (see [Plugins](README.md#plugins)).
+On the `15.10.x` branch, `compose.yaml` pins Fess 15.10.0 and `bin/setup.sh` fetches the theme from
+the `15.10.x` branch of fess-themes. On `main`, which follows 15.11, read the section above as well.
+Follow [Update](README.md#update). If you pin a Fess image in `compose.override.yaml`, change or
+remove that pin, and replace your plugins with the versions that match Fess (see
+[Plugins](README.md#plugins)).
 
 These changes of Fess 15.10 show up in a documentation site; for the details, see the
 [Fess UPGRADING.md](https://github.com/codelibs/fess/blob/fess-15.10.0/UPGRADING.md).
@@ -49,8 +64,9 @@ OpenSearch moves from 3.9.0 to 3.10.1 (the `search01` image in `compose.yaml`). 
 ## Upgrading from Fess 15.8
 
 With the `compose.yaml` of this repository, a single `docker compose up -d`
-moves Fess 15.8 to the Fess version in `compose.yaml` (15.10) and OpenSearch
-3.8 to 3.10.1, so you cross two Fess minor versions at once. Both options below
+moves Fess 15.8 to the Fess version in `compose.yaml` (the 15.11 snapshot on
+`main`, 15.10.0 on `15.10.x`) and OpenSearch 3.8 to 3.10.1, so you cross several
+Fess minor versions at once. Both options below
 were tested this way with the 15.10 development build.
 
 Fess 15.9 and later no longer ship Groovy; it is the `fess-script-groovy`
@@ -59,22 +75,21 @@ execution method, so without that plugin every job, including Default Crawler,
 fails with `groovy is not found` and only WARN lines are logged. Choose one of
 the following; the order of the steps matters.
 
-* Keep Groovy: the plugin jar has to be in
-  `data/fess/usr/share/fess/app/WEB-INF/plugin` when the new Fess starts. After
+* Keep Groovy: the plugin has to be in place when the new Fess starts. After
   `git pull` and `bash ./bin/setup.sh`, and before the `docker compose up -d`
-  that starts the new Fess, replace the old jar with a current one. A jar built
-  for an older Fess, such as `fess-script-groovy-14.1.0.jar`, must not be
-  carried over. The plugin version should match the Fess version (see
-  [Plugins](README.md#plugins)).
+  that starts the new Fess, delete the old jar and list the plugin in
+  `FESS_PLUGINS` (see [Plugins](README.md#plugins)) with the version that matches
+  Fess: `fess-script-groovy:15.11.0-SNAPSHOT` on `main`,
+  `fess-script-groovy:15.10.0` on `15.10.x`. A jar built for an older Fess, such as
+  `fess-script-groovy-14.1.0.jar`, must not be carried over.
 
   ```
   find data/fess/usr/share/fess/app/WEB-INF/plugin -name 'fess-script-groovy-*.jar' -delete
-  curl -fL -o data/fess/usr/share/fess/app/WEB-INF/plugin/fess-script-groovy-15.10.0.jar \
-    https://maven.codelibs.org/release/org/codelibs/fess/fess-script-groovy/15.10.0/fess-script-groovy-15.10.0.jar
   ```
 
   On Linux the directory is owned by UID `1001`, so use `sudo`. If the new Fess
-  is already running without the jar, put the jar there and restart `fess01`.
+  is already running without the plugin, add it to `FESS_PLUGINS` and run
+  `docker compose up -d` again.
 * Move the jobs to JavaScript, which is what a fresh install uses. This is
   done in the Admin UI of the running new Fess: run the `find` command above to
   remove the old jar, start it, and then set *Execution Method* to
