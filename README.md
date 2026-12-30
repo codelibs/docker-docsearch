@@ -216,10 +216,10 @@ services:
       FESS_CONFIG_APP_CIPHER_KEY: "<your own value>"
 ```
 
-The value must be 16, 24 or 32 printable ASCII characters without spaces (AES). Any other length is
-accepted at start-up and removes the WARN, but saving a configuration with a password then fails with
-`Failed to initialize the cipher by the invalid key`. For example, `openssl rand -hex 16` prints 32
-characters.
+The value must be 16, 24 or 32 printable ASCII characters without spaces (AES). With any other length
+Fess does not start: the log says
+`app.cipher.key in fess_config.properties is N bytes long, so Fess cannot start`, and the container
+keeps restarting. For example, `openssl rand -hex 16` prints 32 characters.
 
 Do not pass it as `-Dfess.config.app.cipher.key` in `FESS_JAVA_OPTS`: Fess 15.10 then logs a WARN
 at every start (`The secret app.cipher.key is given as the JVM option ...`), because a JVM option is
